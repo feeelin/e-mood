@@ -1,17 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useKeycloak } from '@react-keycloak/web'
-import { ProfileIconButton } from '@/shared/ui'
 import { ProfileDrawer } from './ProfileDrawer'
+import { ProfileIconButton } from './ProfileIconButton'
 
 export const ProfileMenuWithActions = () => {
   const [open, setOpen] = useState(false)
   const { keycloak } = useKeycloak()
-  const { userInfo } = keycloak
-  const authenticated = keycloak.authenticated
-
-  useEffect(() => {
-    console.log(userInfo)
-  }, [authenticated, userInfo])
 
   const toLogin = () => {
     void keycloak.login()
@@ -23,11 +17,10 @@ export const ProfileMenuWithActions = () => {
 
   return (
     <div>
-      <ProfileIconButton open={toggleDrawer(true)}></ProfileIconButton>
+      <ProfileIconButton open={toggleDrawer(true)} />
       <ProfileDrawer
         authAction={toLogin}
         open={open}
-        setOpen={setOpen}
         toggleDrawer={toggleDrawer}
       />
     </div>

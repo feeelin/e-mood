@@ -1,32 +1,40 @@
-import { Fragment, useState } from 'react'
-import { IconWithSubtitle } from '@/shared/ui'
+import { useState } from 'react'
+import { IconWithSubtitle } from './IconWithSubtitle'
 import { NeuroSelectionModal } from './NeuroSelectionModal'
 
 interface Props {
   neuroSubtitle: string
   active: boolean
-  setActive: (bool: boolean) => void
+  onActivate: () => void
 }
 
 export const NeuroSelectionButton = (props: Props) => {
   const [open, setOpen] = useState(false)
 
-  const handleClickOpen = () => {
+  const handleOpen = () => {
+    setOpen(true)
+  }
+
+  const handleClose = () => {
     setOpen(false)
   }
 
   return (
-    <Fragment>
-      <NeuroSelectionModal open={open} />
+    <>
+      <NeuroSelectionModal
+        handleClose={handleClose}
+        onSubmit={props.onActivate}
+        open={open}
+      />
 
       <IconWithSubtitle
         title={'Нейрорежим'}
         subtitle={props.neuroSubtitle}
         icon={'smart_toy'}
         active={props.active}
-        setActive={props.setActive}
-        onClick={handleClickOpen}
+        expanded={open}
+        onClick={handleOpen}
       />
-    </Fragment>
+    </>
   )
 }

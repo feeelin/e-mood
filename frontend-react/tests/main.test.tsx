@@ -1,4 +1,5 @@
 import { act, screen } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 const Keycloak = vi.hoisted(() => vi.fn())
@@ -17,14 +18,9 @@ vi.mock('@mui/material', async (importOriginal) => {
 
 vi.mock('@react-keycloak/web', () => ({
   ReactKeycloakProvider: (props: {
-    onEvent: (event: string) => void
-    onTokens: (tokens: { token?: string }) => void
-    children: React.ReactNode
+    children: ReactNode
   }) => {
     providerProps.current = props as unknown as Record<string, unknown>
-    props.onEvent('onReady')
-    props.onTokens({ token: 'abcdefghijklmnopqrstuvwxyz' })
-    props.onTokens({ token: undefined })
     return props.children
   },
 }))
@@ -52,6 +48,8 @@ describe('application entrypoint', () => {
       pkceMethod: 'S256',
     })
     expect(providerProps.current?.authClient).toBeDefined()
+    expect(providerProps.current).not.toHaveProperty('onEvent')
+    expect(providerProps.current).not.toHaveProperty('onTokens')
 
     expect(createTheme).toHaveBeenCalledWith({
       palette: {
@@ -62,14 +60,5 @@ describe('application entrypoint', () => {
       },
     })
     expect(screen.getByText('app under test')).toBeInTheDocument()
-    expect(console.log).toHaveBeenCalledWith('onKeycloakEvent', 'onReady')
-    expect(console.log).toHaveBeenCalledWith(
-      'onKeycloakTokens fired, received tokens',
-      'abcdefghij...',
-    )
-    expect(console.log).toHaveBeenCalledWith(
-      'onKeycloakTokens fired, received tokens',
-      'undefined...',
-    )
   })
 })

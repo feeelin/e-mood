@@ -64,7 +64,7 @@ describe('generated API models', () => {
       const fromPrototype = new Playlist(data as never)
       expect(fromPrototype.id).toBe('own')
       expect(fromPrototype.name).toBe('Own name')
-      expect((fromPrototype as Record<string, unknown>).inherited).toBeUndefined()
+      expect((fromPrototype as unknown as Record<string, unknown>).inherited).toBeUndefined()
 
       expect(new Playlist()).toBeInstanceOf(Playlist)
     })
@@ -162,7 +162,7 @@ describe('generated API models', () => {
       data.title = 'Own title'
       const copied = new Track(data as never)
       expect(copied.title).toBe('Own title')
-      expect((copied as Record<string, unknown>).inherited).toBeUndefined()
+      expect((copied as unknown as Record<string, unknown>).inherited).toBeUndefined()
     })
 
     it('writes into and returns a provided serialization target', () => {
@@ -212,7 +212,7 @@ describe('generated API models', () => {
       data.surname = 'Own surname'
       const copied = new User(data as never)
       expect(copied.surname).toBe('Own surname')
-      expect((copied as Record<string, unknown>).inherited).toBeUndefined()
+      expect((copied as unknown as Record<string, unknown>).inherited).toBeUndefined()
     })
 
     it('writes into and returns a provided serialization target', () => {

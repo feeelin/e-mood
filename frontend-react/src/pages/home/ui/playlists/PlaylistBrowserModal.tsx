@@ -1,8 +1,9 @@
-import { forwardRef, Fragment } from 'react'
+import { forwardRef } from 'react'
 import type { ReactElement, ReactNode, Ref } from 'react'
 import AppBar from '@mui/material/AppBar'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
+import Icon from '@mui/material/Icon'
 import IconButton from '@mui/material/IconButton'
 import Slide from '@mui/material/Slide'
 import Toolbar from '@mui/material/Toolbar'
@@ -20,7 +21,6 @@ const Transition = forwardRef(function Transition(
 })
 
 interface Props {
-  handleClickOpen: () => void
   handleClose: () => void
   open: boolean
   content: ReactNode
@@ -28,34 +28,34 @@ interface Props {
 
 export const PlaylistBrowserModal = (props: Props) => {
   return (
-    <Fragment>
-      <Dialog
-        fullScreen
-        open={props.open}
-        onClose={props.handleClose}
-        TransitionComponent={Transition}
-      >
-        <AppBar sx={{ position: 'relative', backgroundColor: '#004f4e' }}>
-          <Toolbar>
-            <IconButton
-              edge="start"
-              color="inherit"
-              onClick={props.handleClose}
-              aria-label="close"
-            ></IconButton>
-            <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-              Обзор плейлистов
-            </Typography>
+    <Dialog
+      fullScreen
+      open={props.open}
+      onClose={props.handleClose}
+      TransitionComponent={Transition}
+    >
+      <AppBar sx={{ position: 'relative', backgroundColor: '#004f4e' }}>
+        <Toolbar>
+          <IconButton
+            edge="start"
+            color="inherit"
+            onClick={props.handleClose}
+            aria-label="close"
+          >
+            <Icon>close</Icon>
+          </IconButton>
+          <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
+            Обзор плейлистов
+          </Typography>
 
-            <FileUpload />
+          <FileUpload />
 
-            <Button autoFocus color="inherit" onClick={props.handleClose}>
-              Закрыть
-            </Button>
-          </Toolbar>
-        </AppBar>
-        {props.content}
-      </Dialog>
-    </Fragment>
+          <Button autoFocus color="inherit" onClick={props.handleClose}>
+            Закрыть
+          </Button>
+        </Toolbar>
+      </AppBar>
+      {props.content}
+    </Dialog>
   )
 }

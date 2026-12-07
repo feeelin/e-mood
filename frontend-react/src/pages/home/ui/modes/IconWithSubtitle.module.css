@@ -2,13 +2,17 @@
     display: flex;
     justify-content: flex-start;
     align-items: center;
+    width: 100%;
     padding: 0.5vh 3vw;
     gap: 1vw;
     border-radius: 50px;
     border: 3px solid white;
     cursor: pointer;
     flex-wrap: nowrap;
-    /*text-wrap: nowrap;*/
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
     }
 
 .textContainer{
@@ -18,18 +22,11 @@
     overflow: hidden;
 }
 
-.textContainerNeuro{
-    display: flex;
-    flex-direction: column;
-    color: gray;
-    overflow: hidden;
-}
-
-.textContainer > h2{
+.textContainer > span:first-child{
     font-size: 2vh;
 }
 
-.textContainer > p{
+.textContainer > span:last-child{
     font-size: 1.5vh;
 }
 

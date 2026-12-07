@@ -10,7 +10,8 @@
     "lint:fsd": "steiger ./src --fail-on-warnings",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "typecheck:tests": "tsc -p tsconfig.test.json --noEmit"
   },
   "engines": {
     "node": ">=22.18.0"

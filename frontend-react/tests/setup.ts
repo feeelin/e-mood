@@ -22,12 +22,10 @@ beforeEach(() => {
   vi.clearAllMocks()
   uncaughtBrowserErrors = []
   window.addEventListener('error', onWindowError)
-  // The production code intentionally logs internals; keep the test output readable.
-  vi.spyOn(console, 'log').mockImplementation(() => {})
   // Sensible default for components that fetch on mount. Individual tests override it.
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => ({ json: async () => [] })),
+    vi.fn(async () => ({ ok: true, status: 200, json: async () => [] })),
   )
 })
 

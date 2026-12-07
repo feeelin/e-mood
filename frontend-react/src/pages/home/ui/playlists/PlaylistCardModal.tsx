@@ -13,7 +13,7 @@ interface Props {
 
 export const PlaylistCardModal = (props: Props) => {
   return (
-    <Modal open={props.open}>
+    <Modal open={props.open} onClose={props.close}>
       <div className={classes.container}>
         <div className={classes.closeBtn}>
           <Button
@@ -40,9 +40,10 @@ export const PlaylistCardModal = (props: Props) => {
           <ol>
             {props.playlist?.tracks?.map((track, index) => (
               <Typography
+                key={track.id ?? index}
                 className={classes.song}
                 variant={'body1'}
-                component={'p'}
+                component={'li'}
               >
                 {index + 1}. {track.title} - {track.artist}
               </Typography>

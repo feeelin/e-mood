@@ -1,72 +1,83 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { ModeSelection } from '@/pages/home/ui/modes/ModeSelection'
 
-// The buttons only expose their props to these children; mock them so the
-// mutually-exclusive activation logic can be driven without changing production code.
-vi.mock(
-  '@/pages/home/ui/modes/PlaylistSelectionButton.tsx',
-  () => ({
-    PlaylistSelectionButton: (props: {
-      playlistTitle: string
-      playlistDescription: string
-      playlistActive: boolean
-      setActive: (active: boolean) => void
-    }) => (
-      <div>
-        <span>{`playlist:${props.playlistTitle}:${props.playlistDescription}:${String(props.playlistActive)}`}</span>
-        <button onClick={() => props.setActive(true)}>activate playlist</button>
-      </div>
-    ),
-  }),
-)
-
-vi.mock(
-  '@/pages/home/ui/modes/NeuroSelectionButton.tsx',
-  () => ({
-    NeuroSelectionButton: (props: {
-      neuroSubtitle: string
-      active: boolean
-      setActive: (active: boolean) => void
-    }) => (
-      <div>
-        <span>{`neuro:${props.neuroSubtitle}:${String(props.active)}`}</span>
-        <button onClick={() => props.setActive(true)}>activate neuro</button>
-        <button onClick={() => props.setActive(false)}>deactivate neuro</button>
-      </div>
-    ),
-  }),
-)
+const playlistControl = () =>
+  screen.getByRole('button', { name: /Rock Classic super beautiful/ })
+const neuroControl = () =>
+  screen.getByRole('button', { name: /Нейрорежим/ })
 
 describe('ModeSelection', () => {
-  it('keeps playlist and neuro modes mutually exclusive', async () => {
-    render(<ModeSelection playlistTitle="Rock" />)
+  it('reopens dialogs from active modes and keeps activation mutually exclusive', async () => {
+    render(<ModeSelection playlistTitle="Rock Classic super beautiful" />)
 
-    expect(
-      screen.getByText('playlist:Rock:Выключено:false'),
-    ).toBeInTheDocument()
-    expect(screen.getByText('neuro:Скоро появится!:false')).toBeInTheDocument()
+    expect(screen.getByText('Выключено')).toBeInTheDocument()
+    expect(screen.getByText('Скоро появится!')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByText('activate playlist'))
+    fireEvent.click(playlistControl())
+    expect(await screen.findByText('Pop music')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Закрыть'))
+
+    await waitFor(() =>
+      expect(screen.queryByText('Pop music')).not.toBeInTheDocument(),
+    )
+    expect(screen.getByText('Выключено')).toBeInTheDocument()
+
+    fireEvent.click(playlistControl())
+    fireEvent.click(await screen.findByText('Pop music'))
+
+    await waitFor(() =>
+      expect(screen.queryByText('Pop music')).not.toBeInTheDocument(),
+    )
+    expect(screen.getByText('Сейчас играет')).toBeInTheDocument()
+    expect(screen.getByText('Скоро появится!')).toBeInTheDocument()
+
+    // Clicking the active playlist reopens its dialog without toggling it off.
+    fireEvent.click(playlistControl())
+    expect(await screen.findByText('Pop music')).toBeInTheDocument()
+    expect(screen.getByText('Сейчас играет')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Закрыть'))
+    await waitFor(() =>
+      expect(screen.queryByText('Pop music')).not.toBeInTheDocument(),
+    )
+    expect(screen.getByText('Сейчас играет')).toBeInTheDocument()
+
+    fireEvent.click(neuroControl())
+    const prompt = await screen.findByRole('textbox', {
+      name: /Задача для нейросети/,
+    })
+    fireEvent.change(prompt, { target: { value: 'rainy piano' } })
+    fireEvent.click(screen.getByText('Начать'))
 
     await waitFor(() =>
       expect(
-        screen.getByText('playlist:Rock:Сейчас играет:true'),
-      ).toBeInTheDocument(),
+        screen.queryByRole('textbox', { name: /Задача для нейросети/ }),
+      ).not.toBeInTheDocument(),
     )
-    expect(screen.getByText('neuro:Скоро появится!:false')).toBeInTheDocument()
+    expect(screen.getByText('Сейчас играет')).toBeInTheDocument()
+    expect(screen.getByText('Выключено')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByText('activate neuro'))
+    // The active neuro dialog reopens; cancelling preserves the active mode.
+    fireEvent.click(neuroControl())
+    expect(
+      await screen.findByRole('textbox', { name: /Задача для нейросети/ }),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Отмена'))
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('textbox', { name: /Задача для нейросети/ }),
+      ).not.toBeInTheDocument(),
+    )
+    expect(screen.getByText('Сейчас играет')).toBeInTheDocument()
+    expect(screen.getByText('Выключено')).toBeInTheDocument()
+
+    fireEvent.click(playlistControl())
+    fireEvent.click(await screen.findByText('Rock Classic'))
 
     await waitFor(() =>
-      expect(screen.getByText('neuro:Сейчас играет:true')).toBeInTheDocument(),
+      expect(screen.queryByText('Rock Classic')).not.toBeInTheDocument(),
     )
-    expect(screen.getByText('playlist:Rock:Выключено:false')).toBeInTheDocument()
-
-    fireEvent.click(screen.getByText('deactivate neuro'))
-
-    await waitFor(() =>
-      expect(screen.getByText('neuro:Скоро появится!:false')).toBeInTheDocument(),
-    )
+    expect(screen.getByText('Сейчас играет')).toBeInTheDocument()
+    expect(screen.getByText('Скоро появится!')).toBeInTheDocument()
   })
 })

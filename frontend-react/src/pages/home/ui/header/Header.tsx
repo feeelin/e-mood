@@ -1,4 +1,4 @@
-import { Logo } from '@/shared/ui'
+import { Logo } from './Logo'
 import { PlaylistBrowserMenu } from '../playlists/PlaylistBrowserMenu'
 import { PlaylistsList } from '../playlists/PlaylistsList'
 import { ProfileMenuWithActions } from '../profile/ProfileMenuWithActions'

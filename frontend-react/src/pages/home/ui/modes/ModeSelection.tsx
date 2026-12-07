@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { NeuroSelectionButton } from './NeuroSelectionButton'
 import { PlaylistSelectionButton } from './PlaylistSelectionButton'
 import classes from './ModeSelection.module.css'
@@ -7,33 +7,21 @@ interface Props {
   playlistTitle: string
 }
 
+type ActiveMode = 'none' | 'playlist' | 'neuro'
 type ButtonDescription = 'Сейчас играет' | 'Выключено' | 'Скоро появится!'
 
 export const ModeSelection = (props: Props) => {
-  const [playlistActive, setPlaylistActive] = useState<boolean>(false)
-  const [neuroActive, setNeuroActive] = useState<boolean>(false)
-  const [playlistDescription, setPlaylistDescription] =
-    useState<ButtonDescription>('Выключено')
-  const [neuroDescription, setNeuroDescription] =
-    useState<ButtonDescription>('Выключено')
+  const [activeMode, setActiveMode] = useState<ActiveMode>('none')
 
-  useEffect(() => {
-    if (playlistActive) {
-      setNeuroActive(false)
-      setPlaylistDescription('Сейчас играет')
-    } else {
-      setPlaylistDescription('Выключено')
-    }
-  }, [playlistActive])
+  const playlistActive = activeMode === 'playlist'
+  const neuroActive = activeMode === 'neuro'
 
-  useEffect(() => {
-    if (neuroActive) {
-      setPlaylistActive(false)
-      setNeuroDescription('Сейчас играет')
-    } else {
-      setNeuroDescription('Скоро появится!')
-    }
-  }, [neuroActive])
+  const playlistDescription: ButtonDescription = playlistActive
+    ? 'Сейчас играет'
+    : 'Выключено'
+  const neuroDescription: ButtonDescription = neuroActive
+    ? 'Сейчас играет'
+    : 'Скоро появится!'
 
   return (
     <div className={classes.container}>
@@ -42,7 +30,7 @@ export const ModeSelection = (props: Props) => {
           playlistTitle={props.playlistTitle}
           playlistDescription={playlistDescription}
           playlistActive={playlistActive}
-          setActive={setPlaylistActive}
+          onActivate={() => setActiveMode('playlist')}
         />
       </div>
 
@@ -50,7 +38,7 @@ export const ModeSelection = (props: Props) => {
         <NeuroSelectionButton
           neuroSubtitle={neuroDescription}
           active={neuroActive}
-          setActive={setNeuroActive}
+          onActivate={() => setActiveMode('neuro')}
         />
       </div>
     </div>

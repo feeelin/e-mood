@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { PlaylistBrowserIcon } from '@/shared/ui'
+import { PlaylistBrowserIcon } from './PlaylistBrowserIcon'
 import { PlaylistBrowserModal } from './PlaylistBrowserModal'
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 export const PlaylistBrowserMenu = (props: Props) => {
   const [open, setOpen] = useState(false)
 
-  const handleClickOpen = () => {
+  const handleOpen = () => {
     setOpen(true)
   }
 
@@ -21,13 +21,12 @@ export const PlaylistBrowserMenu = (props: Props) => {
   return (
     <div>
       <PlaylistBrowserModal
-        handleClickOpen={handleClickOpen}
         handleClose={handleClose}
         open={open}
         content={props.content}
       />
 
-      <PlaylistBrowserIcon open={handleClickOpen} />
+      <PlaylistBrowserIcon open={handleOpen} />
     </div>
   )
 }

@@ -1,18 +1,18 @@
 import { useState } from 'react'
-import { IconWithSubtitle } from '@/shared/ui'
+import { IconWithSubtitle } from './IconWithSubtitle'
 import { PlaylistSelectionModal } from './PlaylistSelectionModal'
 
 interface Props {
   playlistTitle: string
   playlistDescription: string
   playlistActive: boolean
-  setActive: (bool: boolean) => void
+  onActivate: () => void
 }
 
 export const PlaylistSelectionButton = (props: Props) => {
   const [open, setOpen] = useState(false)
 
-  const handleClickOpen = () => {
+  const handleOpen = () => {
     setOpen(true)
   }
 
@@ -23,8 +23,8 @@ export const PlaylistSelectionButton = (props: Props) => {
   return (
     <div>
       <PlaylistSelectionModal
-        handleClickOpen={handleClickOpen}
         handleClose={handleClose}
+        onSelect={props.onActivate}
         open={open}
       />
 
@@ -33,8 +33,8 @@ export const PlaylistSelectionButton = (props: Props) => {
         subtitle={props.playlistDescription}
         icon={'queue_music'}
         active={props.playlistActive}
-        setActive={props.setActive}
-        onClick={handleClickOpen}
+        expanded={open}
+        onClick={handleOpen}
       />
     </div>
   )

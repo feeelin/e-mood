@@ -1,4 +1,5 @@
-import { Avatar } from '@mui/material'
+import type { KeyboardEvent } from 'react'
+import Avatar from '@mui/material/Avatar'
 import Icon from '@mui/material/Icon'
 import Typography from '@mui/material/Typography'
 import type { IPlaylist } from '@/shared/api'
@@ -10,11 +11,26 @@ interface Props {
 }
 
 export const PlaylistCard = (props: Props) => {
+  const open = () => props.click(props.card)
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      open()
+    }
+  }
+
   return (
-    <div className={classes.container} onClick={() => props.click(props.card)}>
+    <div
+      className={classes.container}
+      role={'button'}
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={handleKeyDown}
+    >
       <Avatar
-        alt={props.card?.name}
-        src={props.card?.coverUrl}
+        alt={props.card.name}
+        src={props.card.coverUrl}
         className={classes.avatar}
       />
       <div className={classes.textContainer}>

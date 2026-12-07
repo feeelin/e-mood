@@ -1,11 +1,9 @@
 .form {
-
+    display: flex;
+    align-items: center;
+    gap: 1vw;
 }
 
-.input-file {
-    position: relative;
-    display: inline-block;
-}
 .inputFileBtn {
     position: relative;
     display: inline-block;
@@ -31,16 +29,42 @@
     opacity: 0.8;
 }
 
-.inputFileText {
-    padding: 0 10px;
-    line-height: 40px;
-    display: inline-block;
-}
-.input-file input[type=file] {
+.inputFile {
     position: absolute;
-    z-index: -1;
+    width: 1px;
+    height: 1px;
     opacity: 0;
-    display: block;
-    width: 0;
-    height: 0;
+}
+
+.inputFile:focus-visible + .inputFileBtn {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+
+.submitButton {
+    height: 40px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 4px;
+    background-color: #004f4e;
+    color: white;
+    cursor: pointer;
+}
+
+.submitButton:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.fileName {
+    max-width: 14vw;
+    overflow: hidden;
+    color: white;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.error {
+    margin: 0;
+    color: #ff8a80;
 }

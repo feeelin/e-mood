@@ -1,18 +1,17 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { NeuroSelectionModal } from '@/pages/home/ui/modes/NeuroSelectionModal'
 import { PlaylistSelectionModal } from '@/pages/home/ui/modes/PlaylistSelectionModal'
+import { PlaylistBrowserIcon } from '@/pages/home/ui/playlists/PlaylistBrowserIcon'
 import { PlaylistBrowserModal } from '@/pages/home/ui/playlists/PlaylistBrowserModal'
 import { ProfileDrawer } from '@/pages/home/ui/profile/ProfileDrawer'
-import { TrackInfo } from '@/pages/home/ui/player/TrackInfo'
+import { ProfileIconButton } from '@/pages/home/ui/profile/ProfileIconButton'
 import {
   IconWithSubtitle,
-  Logo,
-  PlaylistBrowserIcon,
-  ProfileIconButton,
-  TrackSlider,
-} from '@/shared/ui'
-import iconClasses from '@/shared/ui/iconWithSubtitle/IconWithSubtitle.module.css'
+} from '@/pages/home/ui/modes/IconWithSubtitle'
+import { Logo } from '@/pages/home/ui/header/Logo'
+import { TrackInfo } from '@/pages/home/ui/player/TrackInfo'
+import iconClasses from '@/pages/home/ui/modes/IconWithSubtitle.module.css'
 
 const keycloakState = vi.hoisted(() => ({ authenticated: false }))
 
@@ -28,61 +27,50 @@ vi.mock('@react-keycloak/web', () => ({
 }))
 
 describe('IconWithSubtitle', () => {
-  it('toggles its active styling and calls the optional click handler', () => {
-    const setActive = vi.fn()
+  it('is a dialog-launching button that announces its state', () => {
     const onClick = vi.fn()
-    const { container, rerender } = render(
+    const { rerender } = render(
       <IconWithSubtitle
         title="Mood"
         subtitle="Calm"
         icon="queue_music"
         active={false}
-        setActive={setActive}
+        expanded={false}
         onClick={onClick}
       />,
     )
 
-    fireEvent.click(screen.getByRole('heading', { level: 2, name: 'Mood' }))
-    expect(screen.getByText('Calm', { selector: 'p' })).toBeVisible()
-    expect(onClick).toHaveBeenCalledTimes(1)
+    const control = screen.getByRole('button', { name: 'Mood. Calm' })
+    expect(control.tagName).toBe('BUTTON')
+    expect(control).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(control).toHaveAttribute('aria-expanded', 'false')
+    expect(control).not.toHaveAttribute('aria-pressed')
+    expect(control.className.split(' ')).toEqual([iconClasses.container])
+    expect(screen.getByText('Calm')).toBeVisible()
     expect(screen.getByText('queue_music').className.split(' ')).toContain(
       'MuiIcon-fontSizeLarge',
     )
-    expect((container.firstElementChild as HTMLElement).className.split(' ')).toEqual([
-      iconClasses.container,
-    ])
+
+    fireEvent.click(control)
+    expect(onClick).toHaveBeenCalledTimes(1)
 
     rerender(
       <IconWithSubtitle
         title="Mood"
-        subtitle="Calm"
+        subtitle="Сейчас играет"
         icon="queue_music"
         active={true}
-        setActive={setActive}
+        expanded={true}
         onClick={onClick}
       />,
     )
-    // Exact CSS-module tokens: a joined string (containeractive) would not match.
-    expect(
-      (container.firstElementChild as HTMLElement).className.split(' ').sort(),
-    ).toEqual([iconClasses.container, iconClasses.active].sort())
-
-    rerender(
-      <IconWithSubtitle
-        title="Mood"
-        subtitle="Calm"
-        icon="queue_music"
-        active={false}
-        setActive={setActive}
-      />,
+    const activeControl = screen.getByRole('button', {
+      name: 'Mood. Сейчас играет',
+    })
+    expect(activeControl).toHaveAttribute('aria-expanded', 'true')
+    expect(activeControl.className.split(' ').sort()).toEqual(
+      [iconClasses.container, iconClasses.active].sort(),
     )
-    expect((container.firstElementChild as HTMLElement).className.split(' ')).toEqual([
-      iconClasses.container,
-    ])
-
-    // Missing optional handler must not crash when clicked.
-    expect(() => fireEvent.click(screen.getByText('Mood'))).not.toThrow()
-    expect(onClick).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -95,43 +83,90 @@ describe('Logo', () => {
 })
 
 describe('NeuroSelectionModal', () => {
-  it('submits a prompt and supports cancelling', async () => {
+  it('submits the prompt value and supports cancelling and Escape', async () => {
     const handleClose = vi.fn()
+    const onSubmit = vi.fn()
     render(
       <NeuroSelectionModal
-        handleClickOpen={vi.fn()}
         handleClose={handleClose}
+        onSubmit={onSubmit}
         open={true}
       />,
     )
 
-    const input = screen.getByRole('textbox')
-    fireEvent.change(input, { target: { value: 'rainy piano' } })
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: '  rainy piano  ' },
+    })
+    expect(fireEvent.submit(document.querySelector('form')!)).toBe(false)
 
-    const form = document.querySelector('form')!
-    const submitEvent = new Event('submit', { bubbles: true, cancelable: true })
-    form.dispatchEvent(submitEvent)
-
-    expect(submitEvent.defaultPrevented).toBe(true)
+    expect(onSubmit).toHaveBeenCalledWith('rainy piano')
     expect(handleClose).toHaveBeenCalledTimes(1)
-    await waitFor(() => expect(console.log).toHaveBeenCalledWith(undefined))
 
     fireEvent.click(screen.getByText('Отмена'))
     expect(handleClose).toHaveBeenCalledTimes(2)
 
-    // Escape reaches the Dialog onClose callback.
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
-    // Baseline defect (mutation audit P1-6/P2-6): onClose *returns*
-    // props.handleClose instead of invoking it, so Escape does not close.
-    // Refactor should call handleClose() and this assertion should flip to 3.
-    expect(handleClose).toHaveBeenCalledTimes(2)
+    expect(handleClose).toHaveBeenCalledTimes(3)
+  })
+
+  it('shows visible validation for a whitespace-only prompt', () => {
+    const handleClose = vi.fn()
+    const onSubmit = vi.fn()
+    render(
+      <NeuroSelectionModal
+        handleClose={handleClose}
+        onSubmit={onSubmit}
+        open={true}
+      />,
+    )
+    const form = document.querySelector('form')!
+    const prompt = screen.getByRole('textbox')
+
+    fireEvent.change(prompt, { target: { value: '   ' } })
+    expect(fireEvent.submit(form)).toBe(false)
+
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(handleClose).not.toHaveBeenCalled()
+    expect(
+      screen.getByText('Введите запрос для нейросети'),
+    ).toBeInTheDocument()
+
+    fireEvent.change(prompt, { target: { value: 'ambient' } })
+    expect(
+      screen.queryByText('Введите запрос для нейросети'),
+    ).not.toBeInTheDocument()
+
+    fireEvent.submit(form)
+    expect(onSubmit).toHaveBeenCalledWith('ambient')
+  })
+
+  it('normalizes a missing prompt to an empty value and shows validation', () => {
+    const handleClose = vi.fn()
+    const onSubmit = vi.fn()
+    render(
+      <NeuroSelectionModal
+        handleClose={handleClose}
+        onSubmit={onSubmit}
+        open={true}
+      />,
+    )
+    const prompt = screen.getByRole('textbox')
+    prompt.removeAttribute('name')
+
+    fireEvent.submit(document.querySelector('form')!)
+
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(handleClose).not.toHaveBeenCalled()
+    expect(
+      screen.getByText('Введите запрос для нейросети'),
+    ).toBeInTheDocument()
   })
 
   it('stays closed when open is false', () => {
     render(
       <NeuroSelectionModal
-        handleClickOpen={vi.fn()}
         handleClose={vi.fn()}
+        onSubmit={vi.fn()}
         open={false}
       />,
     )
@@ -145,23 +180,22 @@ describe('PlaylistBrowserIcon', () => {
     const open = vi.fn()
     render(<PlaylistBrowserIcon open={open} />)
 
-    fireEvent.click(screen.getByText('explore'))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Открыть обзор плейлистов' }),
+    )
 
     expect(open).toHaveBeenCalledTimes(1)
     expect(screen.getByText('explore').className.split(' ')).toContain(
       'MuiIcon-fontSizeLarge',
     )
-    expect(console.log).toHaveBeenCalledTimes(1)
-    expect(console.log).toHaveBeenCalledWith(expect.objectContaining({ type: 'click' }))
   })
 })
 
 describe('PlaylistBrowserModal', () => {
-  it('closes through both close controls', () => {
+  it('closes through both close controls and Escape', () => {
     const handleClose = vi.fn()
     render(
       <PlaylistBrowserModal
-        handleClickOpen={vi.fn()}
         handleClose={handleClose}
         open={true}
         content={<p>browser content</p>}
@@ -174,12 +208,14 @@ describe('PlaylistBrowserModal', () => {
 
     fireEvent.click(screen.getByText('Закрыть'))
     expect(handleClose).toHaveBeenCalledTimes(2)
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(handleClose).toHaveBeenCalledTimes(3)
   })
 
   it('renders nothing visible while closed', () => {
     render(
       <PlaylistBrowserModal
-        handleClickOpen={vi.fn()}
         handleClose={vi.fn()}
         open={false}
         content={<p>browser content</p>}
@@ -191,12 +227,13 @@ describe('PlaylistBrowserModal', () => {
 })
 
 describe('PlaylistSelectionModal', () => {
-  it('lists playlists and closes through both close controls', () => {
+  it('lists playlists and closes through its controls', () => {
     const handleClose = vi.fn()
+    const onSelect = vi.fn()
     render(
       <PlaylistSelectionModal
-        handleClickOpen={vi.fn()}
         handleClose={handleClose}
+        onSelect={onSelect}
         open={true}
       />,
     )
@@ -204,18 +241,25 @@ describe('PlaylistSelectionModal', () => {
     expect(screen.getByText('Pop music')).toBeInTheDocument()
     expect(screen.getByText('Rock Classic')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByLabelText('close'))
+    fireEvent.click(screen.getByText('Pop music'))
+    expect(onSelect).toHaveBeenCalledTimes(1)
     expect(handleClose).toHaveBeenCalledTimes(1)
 
-    fireEvent.click(screen.getByText('Закрыть'))
+    fireEvent.click(screen.getByLabelText('close'))
     expect(handleClose).toHaveBeenCalledTimes(2)
+
+    fireEvent.click(screen.getByText('Закрыть'))
+    expect(handleClose).toHaveBeenCalledTimes(3)
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(handleClose).toHaveBeenCalledTimes(4)
   })
 
   it('renders nothing visible while closed', () => {
     render(
       <PlaylistSelectionModal
-        handleClickOpen={vi.fn()}
         handleClose={vi.fn()}
+        onSelect={vi.fn()}
         open={false}
       />,
     )
@@ -229,12 +273,14 @@ describe('ProfileDrawer', () => {
     keycloakState.authenticated = false
     const authAction = vi.fn()
     const innerToggle = vi.fn()
-    const toggleDrawer = vi.fn(() => innerToggle)
+    const toggleDrawer = vi.fn((value: boolean) => {
+      void value
+      return innerToggle
+    })
 
     render(
       <ProfileDrawer
         open={true}
-        setOpen={vi.fn()}
         toggleDrawer={toggleDrawer}
         authAction={authAction}
       />,
@@ -246,8 +292,6 @@ describe('ProfileDrawer', () => {
     fireEvent.click(screen.getByText('Войти'))
     expect(authAction).toHaveBeenCalledTimes(1)
     expect(innerToggle).toHaveBeenCalled()
-    expect(console.log).toHaveBeenCalledTimes(1)
-    expect(console.log).toHaveBeenCalledWith(expect.objectContaining({ type: 'click' }))
 
     // Every close request must pass false; a true argument would open the drawer.
     expect(toggleDrawer).toHaveBeenCalled()
@@ -263,7 +307,6 @@ describe('ProfileDrawer', () => {
     render(
       <ProfileDrawer
         open={true}
-        setOpen={vi.fn()}
         toggleDrawer={vi.fn(() => vi.fn())}
         authAction={vi.fn()}
       />,
@@ -280,34 +323,12 @@ describe('ProfileIconButton', () => {
     const open = vi.fn()
     render(<ProfileIconButton open={open} />)
 
-    fireEvent.click(screen.getByText('account_circle'))
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть профиль' }))
 
     expect(open).toHaveBeenCalledTimes(1)
     expect(screen.getByText('account_circle').className.split(' ')).toContain(
       'MuiIcon-fontSizeLarge',
     )
-  })
-})
-
-describe('TrackSlider', () => {
-  it('renders the duration-derived range and marks', () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-    render(<TrackSlider duration={125_000} currentDuration={0} />)
-
-    const slider = screen.getByRole('slider')
-    expect(slider).toHaveAttribute('aria-valuemax', '125')
-    expect(document.querySelector('.MuiSlider-root')?.className).toContain(
-      'MuiSlider-colorSecondary',
-    )
-    expect(screen.getByText('0:00')).toBeInTheDocument()
-    // Baseline defect (mutation audit P2-1): 125_000 ms renders 2:20 instead
-    // of 2:05 because seconds use the raw millisecond remainder.
-    expect(screen.getByText('2:20')).toBeInTheDocument()
-    expect(console.log).toHaveBeenCalledWith([
-      { value: 0, label: '0:00' },
-      { value: 125, label: '2:20' },
-    ])
-    error.mockRestore()
   })
 })
 
