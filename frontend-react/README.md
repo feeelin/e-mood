@@ -58,55 +58,9 @@ Node.js 22.18 or newer is required by Steiger. The Docker build uses Node 22.
 multipart field name, instead of the uploaded file name. The frontend keeps the
 required multipart field named `files` (matching the action parameter), so the
 backend's `.mp3` check cannot pass and uploads currently return `403 Forbidden`.
-This is an existing backend defect; the frontend contract is preserved and no
-backend changes are made in this migration. The current action returns
+The current action returns
 `Ok(new { files })`, but the frontend also treats an empty `2xx` body as a
 successful upload defensively.
-
-## Mutation audit reproduction
-
-The stage 2 mutation audit was run in an isolated copy so the project
-dependencies stay untouched. It used StrykerJS `10.1.1`,
-`@stryker-mutator/vitest-runner` `10.1.1`, Vitest `2.1.9`, jsdom 25 and Node
-`v24.23.0`. Those packages were installed only in the audit copy; they are not
-added to this project's `package.json` or `package-lock.json`.
-
-```sh
-# In an isolated copy of frontend-react:
-npm install --no-save \
-  @stryker-mutator/core@10.1.1 \
-  @stryker-mutator/vitest-runner@10.1.1
-npx stryker run --configFile stryker.conf.json
-```
-
-The exact `stryker.conf.json` used for the external runs:
-
-```json
-{
-  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
-  "testRunner": "vitest",
-  "plugins": ["@stryker-mutator/vitest-runner"],
-  "vitest": { "configFile": "vitest.config.ts", "related": false },
-  "mutate": ["src/**/*.{ts,tsx}", "!src/**/*.d.ts"],
-  "coverageAnalysis": "perTest",
-  "reporters": ["clear-text", "progress", "json", "html"],
-  "jsonReporter": { "fileName": "reports/mutation.json" },
-  "htmlReporter": { "fileName": "reports/mutation.html" },
-  "timeoutMS": 15000,
-  "timeoutFactor": 2,
-  "concurrency": 4,
-  "tempDirName": ".stryker-tmp",
-  "ignorePatterns": ["coverage", "dist"],
-  "cleanTempDir": false,
-  "logLevel": "info"
-}
-```
-
-Both final runs produced the same result. Stryker killed 440 of 513 mutants
-(85.77%). The remaining 73 affect presentation or are equivalent in the
-tested environment. There were no uncovered mutants, timeouts, or errors.
-Targeted replays applied one mutation at a time and ran
-`npx vitest run <affected-test-file>`.
 
 ## Tests
 
