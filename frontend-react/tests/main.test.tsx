@@ -29,8 +29,8 @@ vi.mock('@react-keycloak/web', () => ({
   },
 }))
 
-vi.mock('../src/App.tsx', () => ({
-  default: () => <div>app under test</div>,
+vi.mock('@/pages/home', () => ({
+  HomePage: () => <div>app under test</div>,
 }))
 
 describe('application entrypoint', () => {
@@ -38,7 +38,7 @@ describe('application entrypoint', () => {
     document.body.innerHTML = '<div id="root"></div>'
 
     await act(async () => {
-      await import('../src/main.tsx')
+      await import('../src/app/main.tsx')
     })
 
     expect(Keycloak).toHaveBeenCalledWith({

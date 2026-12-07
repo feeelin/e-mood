@@ -1,16 +1,18 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import IconWithSubtitle from '../src/ui/iconWithSubtitle/IconWithSubtitle'
-import Logo from '../src/ui/logo/Logo'
-import NeuroSelectionModal from '../src/ui/neuroSelectionModal/NeuroSelectionModal'
-import PlaylistBrowserIcon from '../src/ui/playlistBrowserIcon/PlaylistBrowserIcon'
-import PlaylistBrowserModal from '../src/ui/playlistBrowserModal/PlaylistBrowserModal'
-import PlaylistSelectionModal from '../src/ui/playlistSelectionModal/PlaylistSelectionModal'
-import ProfileDrawer from '../src/ui/profileDrawer/ProfileDrawer'
-import ProfileIconButton from '../src/ui/profileIconButton/ProfileIconButton'
-import TrackInfo from '../src/ui/trackInfo/TrackInfo'
-import TrackSlider from '../src/ui/slider/TrackSlider'
-import iconClasses from '../src/ui/iconWithSubtitle/IconWithSubtitle.module.css'
+import { NeuroSelectionModal } from '@/pages/home/ui/modes/NeuroSelectionModal'
+import { PlaylistSelectionModal } from '@/pages/home/ui/modes/PlaylistSelectionModal'
+import { PlaylistBrowserModal } from '@/pages/home/ui/playlists/PlaylistBrowserModal'
+import { ProfileDrawer } from '@/pages/home/ui/profile/ProfileDrawer'
+import { TrackInfo } from '@/pages/home/ui/player/TrackInfo'
+import {
+  IconWithSubtitle,
+  Logo,
+  PlaylistBrowserIcon,
+  ProfileIconButton,
+  TrackSlider,
+} from '@/shared/ui'
+import iconClasses from '@/shared/ui/iconWithSubtitle/IconWithSubtitle.module.css'
 
 const keycloakState = vi.hoisted(() => ({ authenticated: false }))
 
@@ -290,7 +292,7 @@ describe('ProfileIconButton', () => {
 describe('TrackSlider', () => {
   it('renders the duration-derived range and marks', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-    render(<TrackSlider duration={125_000} />)
+    render(<TrackSlider duration={125_000} currentDuration={0} />)
 
     const slider = screen.getByRole('slider')
     expect(slider).toHaveAttribute('aria-valuemax', '125')

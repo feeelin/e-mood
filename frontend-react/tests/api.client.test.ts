@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Playlist, Track, User } from '../src/api/api.client'
+import { Playlist, Track, User } from '@/shared/api'
 
 describe('generated API models', () => {
   describe('Playlist', () => {

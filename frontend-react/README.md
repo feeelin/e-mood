@@ -29,6 +29,29 @@ export default {
 - Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
 - Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
 
+## Architecture
+
+The application follows Feature-Sliced Design 2.1 with a pages-first
+decomposition:
+
+- `src/app` bootstraps React, Keycloak, the MUI theme and global styles.
+- `src/pages/home` owns the single screen and its local header, player,
+  playlist and profile parts. Parts used by only one page stay in that page.
+- `src/shared` contains independent UI primitives, API URLs and the unchanged
+  NSwag-generated DTO file.
+
+Cross-slice imports use the `@/` alias and public APIs. Imports inside a slice
+are relative. The structure is checked by the official Steiger recommended
+plugin without rule overrides:
+
+```sh
+npm run lint:fsd
+```
+
+## Requirements
+
+Node.js 22.18 or newer is required by Steiger. The Docker build uses Node 22.
+
 ## Tests
 
 The suite uses Vitest, React Testing Library and jsdom.

@@ -1,12 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import App from '../src/App'
-import Header from '../src/components/header/header'
-import Player from '../src/components/player/Player'
-import PlayerControl from '../src/components/playerControl/playerControl'
-import PlayerControlButtons from '../src/modules/playerControlButtons/PlayerControlButtons'
-import NextButton from '../src/ui/nextButton/NextButton'
-import PreviousButton from '../src/ui/previousButton/PreviousButton'
+import { HomePage } from '@/pages/home'
+import { Header } from '@/pages/home/ui/header/Header'
+import { Player } from '@/pages/home/ui/player/Player'
+import { PlayerControl } from '@/pages/home/ui/player/PlayerControl'
+import { PlayerControlButtons } from '@/pages/home/ui/player/PlayerControlButtons'
+import { NextButton, PreviousButton } from '@/shared/ui'
+import homeClasses from '@/pages/home/ui/HomePage.module.css'
 
 const sound = vi.hoisted(() => {
   const play = vi.fn()
@@ -33,16 +33,18 @@ vi.mock('@react-keycloak/web', () => ({
   }),
 }))
 
-describe('App', () => {
+describe('HomePage', () => {
   it('loads the configured track and toggles playback through the player controls', async () => {
-    const { container } = render(<App />)
+    const { container } = render(<HomePage />)
 
     expect(sound.useSound).toHaveBeenCalledWith(
       'https://mood.eureka-team.ru/api/Files/Content/Gorky_Park_-_Moscow_Calling.mp3',
     )
     expect(screen.getByText('Какой сегодня муд?')).toBeInTheDocument()
-    expect(container.querySelector('.app')).toBeInTheDocument()
-    expect(container.querySelector('.contentContainer')).toBeInTheDocument()
+    expect(container.querySelector(`.${homeClasses.app}`)).toBeInTheDocument()
+    expect(
+      container.querySelector(`.${homeClasses.contentContainer}`),
+    ).toBeInTheDocument()
     expect(sound.pause).toHaveBeenCalledTimes(1)
     expect(sound.play).not.toHaveBeenCalled()
 

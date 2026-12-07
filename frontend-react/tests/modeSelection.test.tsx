@@ -1,13 +1,13 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import ModeSelection from '../src/modules/modeSelection/ModeSelection'
+import { ModeSelection } from '@/pages/home/ui/modes/ModeSelection'
 
 // The buttons only expose their props to these children; mock them so the
 // mutually-exclusive activation logic can be driven without changing production code.
 vi.mock(
-  '../src/modules/playlistSelectionButton/PlaylistSelectionButton.tsx',
+  '@/pages/home/ui/modes/PlaylistSelectionButton.tsx',
   () => ({
-    default: (props: {
+    PlaylistSelectionButton: (props: {
       playlistTitle: string
       playlistDescription: string
       playlistActive: boolean
@@ -22,9 +22,9 @@ vi.mock(
 )
 
 vi.mock(
-  '../src/modules/neuroSelectionButton/NeuroSelectionButton.tsx',
+  '@/pages/home/ui/modes/NeuroSelectionButton.tsx',
   () => ({
-    default: (props: {
+    NeuroSelectionButton: (props: {
       neuroSubtitle: string
       active: boolean
       setActive: (active: boolean) => void

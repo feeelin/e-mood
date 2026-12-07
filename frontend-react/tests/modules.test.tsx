@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import NeuroSelectionButton from '../src/modules/neuroSelectionButton/NeuroSelectionButton'
-import PlaylistBrowserMenu from '../src/modules/playlistBrowserMenu/PlaylistBrowserMenu'
-import PlaylistSelectionButton from '../src/modules/playlistSelectionButton/PlaylistSelectionButton'
-import ProfileMenuWithActions from '../src/modules/profileMenuWithActions/ProfileMenuWIthActions'
+import { NeuroSelectionButton } from '@/pages/home/ui/modes/NeuroSelectionButton'
+import { PlaylistSelectionButton } from '@/pages/home/ui/modes/PlaylistSelectionButton'
+import { PlaylistBrowserMenu } from '@/pages/home/ui/playlists/PlaylistBrowserMenu'
+import { ProfileMenuWithActions } from '@/pages/home/ui/profile/ProfileMenuWithActions'
 
 const keycloak = vi.hoisted(() => ({
   authenticated: false,

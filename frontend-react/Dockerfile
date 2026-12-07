@@ -4,7 +4,7 @@
 # This is needed to build and compile our code
 # while generating the docker image
 
-FROM node:18-alpine AS build
+FROM node:22-alpine AS build
 
 # Create a Virtual directory inside the docker image
 
@@ -28,7 +28,7 @@ COPY . .
 
 # Build the app
 
-RUN npm run build --prod
+RUN npm run build
 
 
 ### STAGE 2:RUN ###

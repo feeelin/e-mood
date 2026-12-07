@@ -1,13 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import FileUpload from '../src/components/FileUpload/FileUpload'
-import Upload from '../src/components/FileUpload/Upload/Upload'
-import PlaylistsList from '../src/components/playlistsList/PlaylistsList'
-import PlaylistsCards from '../src/modules/playlistsCards/PlaylistsCards'
-import PlaylistCardModal from '../src/modules/PlaylistCardModal/PlaylistCardModal'
-import PlaylistCard from '../src/ui/playlistCard/PlaylistCard'
-import type { IPlaylist } from '../src/api/api.client'
-import fileUploadClasses from '../src/components/FileUpload/FileUpload.module.css'
+import { FileUpload } from '@/pages/home/ui/playlists/FileUpload'
+import { PlaylistCard } from '@/pages/home/ui/playlists/PlaylistCard'
+import { PlaylistCardModal } from '@/pages/home/ui/playlists/PlaylistCardModal'
+import { PlaylistsCards } from '@/pages/home/ui/playlists/PlaylistsCards'
+import { PlaylistsList } from '@/pages/home/ui/playlists/PlaylistsList'
+import type { IPlaylist } from '@/shared/api'
+import fileUploadClasses from '@/pages/home/ui/playlists/FileUpload.module.css'
 
 const playlist: IPlaylist = {
   id: 'playlist-1',
@@ -20,26 +19,15 @@ const playlist: IPlaylist = {
   ],
 }
 
-describe.each([
-  ['FileUpload', FileUpload, false, true],
-  ['Upload', Upload, true, false],
-] as const)('%s', (_name, Component, hasFileInput, hasFormClass) => {
+describe('FileUpload', () => {
   it('uploads on submit and logs the response', async () => {
     const fetchMock = vi.fn(async () => ({ json: async () => ({ uploaded: true }) }))
     vi.stubGlobal('fetch', fetchMock)
 
-    const { container } = render(<Component />)
+    const { container } = render(<FileUpload />)
     const form = container.querySelector('form')!
     expect(form).toHaveAttribute('id', 'uploadForm')
-    if (hasFormClass) {
-      expect(form.className.split(' ')).toContain(fileUploadClasses.form)
-    }
-    if (hasFileInput) {
-      expect(container.querySelector('input[type="file"]')).toHaveAttribute(
-        'name',
-        'uploadForm',
-      )
-    }
+    expect(form.className.split(' ')).toContain(fileUploadClasses.form)
 
     fireEvent.submit(form)
 
@@ -55,7 +43,7 @@ describe.each([
     const error = new Error('network down')
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(error)))
 
-    const { container } = render(<Component />)
+    const { container } = render(<FileUpload />)
     fireEvent.submit(container.querySelector('form')!)
 
     await waitFor(() => expect(console.log).toHaveBeenCalledWith(error))

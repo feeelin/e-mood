@@ -7,9 +7,13 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "lint:fsd": "steiger ./src --fail-on-warnings",
     "preview": "vite preview",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   },
   "dependencies": {
     "@emotion/react": "^11.11.4",
@@ -22,9 +26,11 @@
     "use-sound": "^4.0.1"
   },
   "devDependencies": {
+    "@feature-sliced/steiger-plugin": "^0.8.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.20.7",
     "@types/react": "^18.2.66",
     "@types/react-dom": "^18.2.22",
     "@typescript-eslint/eslint-plugin": "^7.2.0",
@@ -35,6 +41,7 @@
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.6",
     "jsdom": "^25.0.1",
+    "steiger": "^0.10.0",
     "typescript": "^5.2.2",
     "vite": "^5.2.0",
     "vitest": "^2.1.9"
