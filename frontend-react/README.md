@@ -28,3 +28,17 @@ export default {
 - Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
 - Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
 - Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+
+## Tests
+
+The suite uses Vitest, React Testing Library and jsdom.
+
+```sh
+npm test            # run the tests once
+npm run test:coverage  # run with the enforced 100% coverage thresholds
+```
+
+Coverage is measured with Istanbul over every executable TypeScript/TSX file in
+`src` (including `main.tsx` and modules that no other module imports). The
+`test:coverage` command fails when any line, statement, function or branch is
+not covered.
